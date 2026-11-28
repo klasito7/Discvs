@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discvs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, de sábado a la tarde revolviendo bateas, pero con la plata en serio
+   IDEA: la pared de exhibidores de alambre de una disquería, en primera persona, que es una alcancía
+   PICTURE: racks negros con tapas generativas y stickers naranja de precio; tocadiscos que gira
+   COLOUR and TYPE: pared crema / noche tabaco, rack negro, sticker naranja; Archivo 900 + Archivo
+   LAYOUT: nombre y alcancía arriba, la escena grande, la bandeja debajo; en celu todo apilado */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe6d8,#1c1511);--ink:light-dark(#1b1410,#f3e9dc);--soft:light-dark(#6b5a4c,#b9a796);
+--rack:#141212;--wire:#3a3533;--sticker:#ff8a1f;--wood:light-dark(#9a6a42,#6b4528);--wood2:light-dark(#7a5232,#4c3019);
+--card:light-dark(#fffaf2,#2a201a);--line:light-dark(#d8cbb8,#3e3129)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(5vw,16px)}
+h1{font-weight:900;font-size:clamp(40px,8vw,64px);line-height:1;margin:0;letter-spacing:-.02em}
+h2{font-weight:900;font-size:clamp(22px,4vw,32px);line-height:1.1;margin:0;text-wrap:balance}
+h3{font-weight:800;font-size:18px;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:8px}
+.top p{margin:6px 0 0;color:var(--soft);max-width:54ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sticker);outline-offset:2px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.go{background:var(--sticker);border-color:var(--sticker);color:#1b1410;font-weight:800}
+.day{margin:0 max(5vw,16px);background:var(--sticker);color:#1b1410;border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-weight:600}
+.day button{border-color:#1b1410;color:#1b1410}
+.day[hidden]{display:none}
+/* Alcancía */
+.bank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;align-items:end;padding-top:12px}
+.fig2{font:900 clamp(24px,5vw,40px)/1.05 Archivo;white-space:nowrap;margin:0}
+.lbl{margin:0;color:var(--soft);font-size:14px}
+.bank .act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.tickets{grid-column:1/-1;display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.tk{flex:none;width:200px;scroll-snap-align:start;background:var(--card);border:1px dashed var(--line);border-radius:6px;padding:10px 12px;font-size:13px;position:relative}
+.tk b{display:block;font-size:16px;white-space:nowrap}
+.tk.tr{border-color:var(--sticker)}
+.tk button{min-height:34px;padding:0 10px;font-size:13px;margin-top:6px}
+.small{font-size:13px;color:var(--soft)}
+.scene{position:relative;min-height:420px;margin-top:10px}
+/* Disquería */
+.racks{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 4px 26px;perspective:1100px}
+.rack{flex:none;width:min(300px,82vw);scroll-snap-align:center;background:var(--rack);border-radius:6px;padding:34px 12px 14px;position:relative;
+ background-image:repeating-linear-gradient(90deg,transparent 0 33.2%,var(--wire) 33.2% 33.6%),repeating-linear-gradient(0deg,transparent 0 23px,var(--wire) 23px 25px);
+ box-shadow:0 18px 30px -18px #0009;transform:rotateY(6deg);transform-origin:left center}
+.rack:nth-child(even){transform:rotateY(-6deg);transform-origin:right center}
+.rack.gems{background-color:#2a1606}
+.tag{position:absolute;top:-10px;left:50%;translate:-50% 0;background:#fff;color:#111;font:800 13px Archivo;padding:3px 12px;border-radius:2px;box-shadow:0 2px 4px #0005;white-space:nowrap}
+.gems .tag{background:var(--sticker)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{padding:0;border:0;border-radius:2px;min-height:0;aspect-ratio:1;position:relative;background:#000;box-shadow:0 3px 6px #0008;transition:transform .2s}
+.slot:hover,.slot.scan,.spine.scan,.spine:hover{transform:translateY(-6px) scale(1.04)}
+.scan{outline:3px solid var(--sticker);outline-offset:2px}
+.scan.vaca{outline-style:dashed}
+.slot.locked .cv{filter:grayscale(1) brightness(.45)}
+.lock{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 11px/1.2 Archivo;text-align:center;padding:4px}
+.cv{display:block;width:100%;height:100%;border-radius:2px}
+.price{position:absolute;right:-4px;top:6px;background:var(--sticker);color:#1b1410;font:800 10px Archivo;padding:1px 4px;border-radius:2px;font-style:normal}
+.own{position:absolute;left:-4px;bottom:6px;background:#fff;color:#111;font:800 10px Archivo;padding:1px 5px;border-radius:2px;font-style:normal}
+/* Living */
+.living{position:relative;border-radius:10px;overflow:hidden;padding:44px clamp(12px,4vw,40px) 6px;
+ background:radial-gradient(circle at 88% 8%,light-dark(#ffe7b8,#5a3b1c) 0,transparent 42%),light-dark(#e9dcc6,#241a14)}
+.lamp{position:absolute;right:7%;top:0;width:70px;height:46px;background:var(--sticker);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);opacity:.9}
+.row{display:flex;align-items:end;gap:2px;padding:0 10px;border-bottom:14px solid var(--wood);box-shadow:0 10px 0 -4px var(--wood2);margin-bottom:34px;overflow-x:auto;min-height:170px}
+.spine{flex:none;width:24px;padding:0;border:0;border-radius:2px 2px 0 0;min-height:0;display:flex;align-items:center;justify-content:center;transition:transform .2s;box-shadow:inset -3px 0 0 #0003}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font:800 11px Archivo;white-space:nowrap;overflow:hidden;max-height:92%}
+.ghost{align-self:center;color:var(--soft);font-size:14px;padding:0 8px}
+.shelfname{font:800 13px Archivo;color:var(--soft);margin:0 0 6px 4px}
+.empty{max-width:40ch;margin:0 auto 40px;text-align:center}
+/* Foto */
+.photo{border:2px dashed var(--line);border-radius:10px;padding:16px;min-height:380px;display:grid;place-items:center;text-align:center;cursor:pointer}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.ph{position:relative;width:100%;cursor:crosshair}
+.ph img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:6px}
+.mark{position:absolute;translate:-50% -50%;min-height:0;padding:3px 9px;font-size:12px;background:var(--sticker);color:#1b1410;border:0;box-shadow:0 2px 6px #0007;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;display:block}
+.cross{position:absolute;width:56px;height:56px;border:3px solid var(--sticker);border-radius:50%;translate:-50% -50%;pointer-events:none;transition:left .16s,top .16s}
+.hint{font-size:14px;color:var(--soft);margin:10px 0 0}
+/* Fragotime */
+.frago{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:640px;margin:10px auto}
+.player{text-align:center;display:grid;gap:10px;justify-items:center}
+.sleeve{width:100%;max-width:240px;aspect-ratio:1;border-radius:4px;background:#141212;display:grid;place-items:center;color:#f3e9dc;font:900 48px Archivo;box-shadow:0 12px 24px -10px #000a;overflow:hidden}
+.sleeve .cv{animation:pull .55s cubic-bezier(.2,.8,.2,1)}
+.fcenter{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+/* En mano */
+.hand{position:fixed;inset:0;background:#0b0806d9;display:grid;place-items:center;padding:16px;z-index:9}
+.hand[hidden]{display:none}
+.card{background:var(--card);border-radius:14px;max-width:740px;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;padding:20px;max-height:92vh;overflow:auto}
+.big{perspective:800px}.big .cv{box-shadow:0 20px 40px -12px #000a;animation:pull .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pull{from{transform:translateY(40px) rotateY(75deg) scale(.6);opacity:0}}
+.meta{margin:0 0 4px;color:var(--soft);font-size:14px}
+.note{margin:12px 0 14px;padding-left:12px;border-left:3px solid var(--sticker)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.taste{margin-top:10px}.taste button{min-height:38px;font-size:14px}
+.taste button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* Bandeja */
+.deck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;border-top:1px solid var(--line)}
+.tt svg{width:100%;height:auto;display:block}
+#vinyl{transform-box:fill-box;transform-origin:center}
+.on #vinyl{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#arm{transform-box:view-box;transform-origin:272px 46px;transition:transform 1s ease;transform:rotate(-28deg)}
+.on #arm{transform:rotate(0deg)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.links .btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+input,select{font:16px Archivo,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.inline{display:flex;gap:8px}.inline input{flex:1}
+.hist{margin-top:14px;font-size:14px;color:var(--soft)}.hist b{color:var(--ink)}
+.ytwrap{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;margin:4px 0 10px}
+.ytwrap iframe,.ytwrap>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytwrap[hidden]{display:none}
+.tracks{margin:6px 0 0;padding-left:28px;font-size:15px;max-height:320px;overflow:auto}
+.tracks li{padding:5px 0;cursor:pointer;border-bottom:1px solid var(--line)}
+.tracks li.cur{color:var(--sticker);font-weight:800}
+.map{height:360px;border-radius:10px;margin-bottom:14px;background:var(--card)}
+.shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:12px}
+.shop{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.shop .btn{min-height:40px;margin-top:6px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.form .full{grid-column:1/-1}
+@media(max-width:600px){.card,.deck,.form{grid-template-columns:minmax(0,1fr)}.card .big{max-width:220px;margin:auto;width:100%}.bank{grid-template-columns:repeat(2,minmax(0,1fr))}.bank>div:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1>Discvs</h1>
+    <p>Una disquería para ahorrar. Cada disco que comprás acá es plata que pasás de verdad a tu plazo fijo.</p>
+  </div>
+  <div class="bar">
+    <button class="go" id="pick">Claude elige</button>
+    <button id="vacaBtn">Que elija Vaca</button>
+    <button id="addBtn">Agregar disco</button>
+  </div>
+</header>
+
+<div class="day" id="day" hidden><span>Hoy es día de disco: elegí uno y escuchalo entero, sin saltear.</span><button id="dayGo">Elegime uno</button></div>
+
+<section class="band bank" aria-labelledby="bankT">
+  <div><p class="lbl">Para pasar a tu plazo fijo</p><p class="fig2" id="pend" style="color:var(--sticker)">$0</p></div>
+  <div><p class="lbl">Ya guardado</p><p class="fig2" id="saved">$0</p></div>
+  <div><p class="lbl">Discos comprados</p><p class="fig2" id="count">0</p></div>
+  <div class="act">
+    <h2 id="bankT" style="font-size:20px;flex-basis:100%">Tu alcancía</h2>
+    <button class="go" id="moved">Ya lo pasé al plazo fijo</button>
+    <span class="small" id="bankMsg">La transferencia la hacés vos desde la app de tu banco; esta página no mueve plata, lleva la cuenta.</span>
+  </div>
+  <div class="tickets" id="tickets"></div>
+</section>
+
+<main class="band" style="padding-top:0">
+  <div class="bar tabs" role="group" aria-label="Lugar">
+    <button data-mode="store" aria-pressed="true">Disquería</button>
+    <button data-mode="living" aria-pressed="false">Tu living</button>
+    <button data-mode="photo" aria-pressed="false">Tu foto</button>
+    <button data-mode="frago" aria-pressed="false">Fragotime</button>
+    <button data-mode="shops" aria-pressed="false">Disquerías</button>
+  </div>
+  <div class="scene" id="scene"></div>
+
+  <div id="addPanel" hidden>
+    <form class="form" id="addForm">
+      <input class="full" id="fArtist" placeholder="Artista" required>
+      <input class="full" id="fAlbum" placeholder="Álbum" required>
+      <input id="fYear" placeholder="Año" inputmode="numeric">
+      <select id="fSec"></select>
+      <input class="full" id="fLink" placeholder="Link de YouTube (opcional)">
+      <div class="actions full"><button class="go" type="submit">Sumar al estante</button><button type="button" id="addCancel">Cancelar</button></div>
+      <p class="small full">Los discos que sumás quedan guardados en este teléfono.</p>
+    </form>
+  </div>
+</main>
+
+<section class="band deck" id="deck">
+  <div class="tt">
+    <svg viewBox="0 0 340 250" role="img" aria-label="Tocadiscos">
+      <rect x="6" y="10" width="328" height="230" rx="16" fill="var(--wood)"/>
+      <rect x="6" y="226" width="328" height="14" rx="6" fill="var(--wood2)"/>
+      <circle cx="140" cy="122" r="102" fill="#1a1716"/>
+      <g id="vinyl">
+        <circle cx="140" cy="122" r="96" fill="#0d0c0c"/>
+        <circle cx="140" cy="122" r="86" fill="none" stroke="#262323" stroke-width="1.2"/>
+        <circle cx="140" cy="122" r="74" fill="none" stroke="#262323" stroke-width="1.2"/>
+        <circle cx="140" cy="122" r="62" fill="none" stroke="#262323" stroke-width="1.2"/>
+        <path d="M80 70 A80 80 0 0 1 160 44" stroke="#ffffff22" stroke-width="5" fill="none"/>
+        <circle id="label" cx="140" cy="122" r="32" fill="#3a3533"/>
+        <rect id="labelMark" x="128" y="98" width="24" height="5" rx="2" fill="#0003"/>
+        <circle cx="140" cy="122" r="3" fill="#ddd"/>
+      </g>
+      <circle cx="272" cy="46" r="15" fill="#2b2827"/><circle cx="272" cy="46" r="6" fill="#bbb"/>
+      <g id="arm">
+        <path d="M272 46 L262 170 L230 196" stroke="#cfcac4" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="216" y="188" width="22" height="14" rx="3" fill="#2b2827" transform="rotate(-38 227 195)"/>
+      </g>
+      <circle cx="306" cy="210" r="9" fill="var(--sticker)"/>
+    </svg>
+  </div>
+  <div>
+    <p class="lbl">En la bandeja</p>
+    <h2 id="nowT">Vacía, esperando un disco</h2>
+    <p class="meta" id="nowA">Sacá uno del estante o dejame elegir a mí.</p>
+    <div class="links">
+      <a class="btn go" id="yt" target="_blank" rel="noopener" aria-disabled="true">Escuchar en YouTube</a>
+      <a class="btn" id="ytm" target="_blank" rel="noopener" aria-disabled="true">YouTube Music</a>
+      <button id="stop">Levantar púa</button>
+    </div>
+    <div id="ytWrap" class="ytwrap" hidden><div id="ytp"></div></div>
+    <p class="small" id="playMsg"></p>
+    <div id="trackBox" hidden><p class="lbl">Lista de temas <span id="trackSrc"></span></p><ol class="tracks" id="tracks"></ol></div>
+    <details id="keyBox" hidden>
+      <summary>Clave de YouTube</summary>
+      <div class="inline"><input id="ykey" placeholder="Pegá tu clave de la API de YouTube" autocomplete="off"><button id="saveKey">Guardar</button></div>
+      <p class="small" id="keyMsg"></p>
+    </details>
+    <details>
+      <summary>Usar tu propio link para este disco</summary>
+      <div class="inline"><input id="link" placeholder="Pegá el link del álbum o playlist"><button id="saveLink">Guardar</button></div>
+      <p class="small" id="linkMsg">Si guardás un link, el botón va directo ahí en vez de buscar.</p>
+    </details>
+    <div class="hist" id="hist"></div>
+  </div>
+</section>
+
+<div class="hand" id="hand" hidden role="dialog" aria-modal="true" aria-labelledby="hT">
+  <div class="card">
+    <div class="big" id="hCover"></div>
+    <div>
+      <p class="meta" id="hMeta"></p>
+      <h2 id="hT"></h2>
+      <p class="note" id="hNote"></p>
+      <div class="actions"><button class="go" id="buy"></button><button id="put">Ponerlo en la bandeja</button><button id="back">Devolver</button></div>
+      <div class="actions taste"><button id="like" aria-pressed="false">Me gusta</button><button id="nope" aria-pressed="false">No es para mí</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const SECS=['Nacional','Inglés','Jazz y soul','Latino'];
+const BASE=[
+['Nacional','Soda Stereo','Canción animal',1990,'Suena a ruta de noche. Arrancá por "De música ligera" y dejalo correr.'],
+['Nacional','Charly García','Clics modernos',1983,'Sintetizadores, baterías secas y la vuelta de la democracia. De cabecera.'],
+['Nacional','Luis Alberto Spinetta','Artaud',1973,'Acústico, raro y hermoso. Es para escuchar entero, sin el celular en la mano.'],
+['Nacional','Patricio Rey y sus Redonditos de Ricota','Oktubre',1986,'Oscuro y bailable a la vez. Es de los que se escuchan en orden.'],
+['Nacional','Fito Páez','El amor después del amor',1992,'El disco más vendido del rock nacional por algo: no tiene relleno.'],
+['Nacional','Gustavo Cerati','Bocanada',1999,'Texturas, samples y orquesta. Ideal con auriculares y la luz baja.'],
+['Nacional','Sui Generis','Confesiones de invierno',1973,'Guitarra, piano y letras de pibe de 20 años. Para un día gris.'],
+['Nacional','Babasónicos','Jessico',2001,'Cancherísimo. Lo saco cuando quiero algo con onda sin pensar mucho.'],
+['Nacional','Divididos','La era de la boludez',1993,'Power trío a fondo. Si estás entrenando, este.'],
+['Inglés','Pink Floyd','The Dark Side of the Moon',1973,'Un solo viaje de 43 minutos. Prohibido el modo aleatorio.'],
+['Inglés','Queen','A Night at the Opera',1975,'Ópera, rock y music hall en el mismo disco. Se nota que se divertían.'],
+['Inglés','Michael Jackson','Thriller',1982,'Nueve temas y casi todos fueron hits. Para levantar un viernes.'],
+['Inglés','Radiohead','OK Computer',1997,'Un disco de 1997 sobre vivir pegado a la tecnología. Envejeció demasiado bien.'],
+['Inglés','Nirvana','Nevermind',1991,'Ruido con melodía. Corto, al hueso, sin respiro.'],
+['Inglés','Fleetwood Mac','Rumours',1977,'Una banda peleada grabando canciones perfectas. Sol de domingo.'],
+['Inglés','The Beatles','Abbey Road',1969,'El lado B es un medley que no se corta. Escuchalo seguido.'],
+['Inglés','Daft Punk','Discovery',2001,'Para limpiar la casa bailando. Funciona siempre.'],
+['Inglés','Gorillaz','Demon Days',2005,'Hip hop, gospel y pop de dibujito. Mezcla rara que sale redonda.'],
+['Inglés','Arctic Monkeys','AM',2013,'Riffs lentos y pesados, ideal para manejar de noche.'],
+['Jazz y soul','Miles Davis','Kind of Blue',1959,'Si nunca escuchaste jazz, la puerta de entrada es esta.'],
+['Jazz y soul','John Coltrane','A Love Supreme',1965,'Cuatro partes, una sola idea. Más oración que disco.'],
+['Jazz y soul','Marvin Gaye',"What's Going On",1971,'Soul con conciencia; los temas se encadenan como una charla.'],
+['Jazz y soul','Stevie Wonder','Songs in the Key of Life',1976,'Largo y generoso. Para una tarde entera sin apuro.'],
+['Jazz y soul','Amy Winehouse','Back to Black',2006,'Sonido de los 60 con letras crudas. Corto y contundente.'],
+['Jazz y soul','Bob Marley & The Wailers','Exodus',1977,'El lado B es pura buena onda: "Jamming", "Three Little Birds".'],
+['Latino','Café Tacvba','Re',1994,'Cada tema es un género distinto y todo suena a ellos. Una locura.'],
+['Latino','Mercedes Sosa','Cantora 1',2009,'La Negra cantando a dúo con medio continente. Emociona.'],
+['Latino','Buena Vista Social Club','Buena Vista Social Club',1997,'Son cubano grabado en pocos días por leyendas. Calidez pura.'],
+['Latino','Rosalía','El mal querer',2018,'Flamenco con producción del futuro, contado como una novela.'],
+['Latino','Bad Bunny','Un verano sin ti',2022,'Verano hecho disco. Ponelo cuando haga calor de verdad.'],
+['Latino','Calle 13','Entren los que quieran',2010,'Rabia, humor y fanfarria. Para subir el volumen.']];
+const GEMS=[
+['Miles Davis','Kind of Blue · edición 180 g',1959,120000,'La joya más accesible. Primer premio grande de tu alcancía.'],
+['Luis Alberto Spinetta','Artaud · primera edición',1973,180000,'La del empaque de cartón con forma rara. Pieza de coleccionista.'],
+['Pink Floyd','The Dark Side of the Moon · caja aniversario',1973,250000,'Caja con todo. Para cuando el plazo fijo ya pese.'],
+['Soda Stereo','Me verás volver · caja en vivo',2007,320000,'La gira de la vuelta. La joya mayor del estante.']];
+const PAL=[['#e8452c','#f6d6a8','#1b1410'],['#0f4c5c','#e36414','#fbe3c8'],['#2b2d42','#ef233c','#edf2f4'],['#3a5a40','#dad7cd','#f4f1ea'],['#ffbe0b','#fb5607','#2a0a5e'],['#14213d','#fca311','#e5e5e5'],['#6d597a','#eaac8b','#fff3e6'],['#151515','#d62828','#f1f1f1']];
+const SHOPS=[
+['Zivals','Centro','Av. Callao 395','Una de las más grandes, en la esquina de Corrientes y Callao.'],
+['Buenos Aires Record Store','Centro','Esmeralda 374','Cerca de la oficina: ideal para un viernes a la salida.'],
+['La Cueva Musical','Centro','Esmeralda 494','Estuvo en la Noche de las Disquerías 2026.'],
+['El Ateneo Florida','Centro','Florida 340','Libros y una buena sección de vinilos.'],
+['Casa Piscitelli','Centro','San Martín 450','Desde 1939; especializada en clásica, con jazz y algo de rock.'],
+['El Perseguidor','Centro','Av. Corrientes 1718','Sobre la Corrientes de los teatros.'],
+['Oíd Mortales','Centro','Av. Corrientes 1145, local 17','La dirección sale de una nota vieja: chequeala antes de ir.'],
+['Cactus Discos','Centro','','En el microcentro desde 1993; muchos géneros.'],
+['Jazz 46','Centro','','Del circuito Centro de la Noche de las Disquerías 2026.'],
+['Rock’N Freud','Palermo','Arenales 3455','Clásica de coleccionistas.'],
+['Tempo de Borges','Palermo','Borges 1666',''],
+['RGS Music','Palermo','Av. Corrientes 5233, local 2',''],
+['Exiles Records','Palermo','','De culto: rarezas y selección ecléctica.'],
+['Velazco Disquería & Bar','Villa Crespo','Juan Ramírez de Velasco 492','Disquería con bar.'],
+['El Ateneo Grand Splendid','Recoleta','Av. Santa Fe 1860','El ex teatro convertido en librería.']];
+const HOSTED=/github\.io$/.test(location.hostname)||location.hostname==='localhost';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
+const short=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const money=n=>'$'+Math.round(n).toLocaleString('es-AR');
+const today=()=>new Date().toLocaleDateString('es-AR',{day:'numeric',month:'short'});
+
+let wal=load('discvs-wal',null)||load('dpov-wal',{owned:[],pend:0,saved:0,spent:0});
+wal.tickets=wal.tickets||[];wal.owned=wal.owned||[];
+let mine=load('discvs-mine',null)||load('dpov-mine',[]),links=load('discvs-links',null)||load('dpov-links',{}),hist=load('discvs-hist',null)||load('dpov-hist',[]);
+let taste=load('discvs-taste',{like:[],nope:[]});
+const all=()=>[
+ ...BASE.map(b=>({sec:b[0],artist:b[1],album:b[2],year:b[3],note:b[4]})),...mine,
+ ...GEMS.map(g=>({sec:'Joyas',gem:true,artist:g[0],album:g[1],year:g[2],price:g[3],note:g[4]}))
+].map(d=>({...d,id:'d'+hash(d.artist+'|'+d.album)}));
+let discs=all(),mode='store',held=null,heldWho='',now=null,busy=false,photoURL=null,marks=[],frago={a:null,b:null,shown:false};
+const pal=d=>PAL[hash(d.artist+d.album)%PAL.length];
+const price=d=>d.price||((hash(d.album)%30)+12)*1000;
+const owned=d=>wal.owned.includes(d.id);
+const locked=d=>d.gem&&wal.saved<d.price&&!owned(d);
+const persist=()=>{save('discvs-wal',wal);save('discvs-taste',taste)};
+
+function cover(d){
+  const k=hash(d.artist+d.album),p=pal(d),t=(k>>3)%5;let a='';
+  if(t==0)a=`<circle cx="50" cy="62" r="${18+k%12}" fill="${p[1]}"/>`;
+  else if(t==1)a=[0,1,2,3,4].map(i=>`<rect x="0" y="${34+i*13}" width="100" height="6" fill="${p[1]}" opacity="${1-i*.15}"/>`).join('');
+  else if(t==2)a=`<path d="M0 100 L100 ${36+k%30} L100 100Z" fill="${p[1]}"/>`;
+  else if(t==3)a=[...Array(16)].map((_,i)=>`<circle cx="${14+(i%4)*24}" cy="${38+(i>>2)*17}" r="${2+((k>>i)&3)*2}" fill="${p[1]}"/>`).join('');
+  else a=`<path d="M18 82 A32 32 0 0 1 82 82Z" fill="${p[1]}"/><rect y="82" width="100" height="18" fill="${p[2]}" opacity=".3"/>`;
+  const gem=d.gem?`<rect x="3" y="3" width="94" height="94" fill="none" stroke="#ff8a1f" stroke-width="3"/>`:'';
+  return `<svg class="cv" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${p[0]}"/>${a}${gem}<text x="7" y="15" fill="${p[2]}" font-size="8" font-weight="900" font-family="Archivo,sans-serif">${esc(short(d.artist,20))}</text><text x="7" y="24" fill="${p[2]}" font-size="6.5" font-family="Archivo,sans-serif">${esc(short(d.album,26))}</text></svg>`;
+}
+
+/* Tu algoritmo: aprende de lo que comprás, lo que marcás "Me gusta" y lo que descartás */
+const fav=()=>discs.filter(x=>taste.like.includes(x.id)||owned(x));
+function weight(d){
+  if(taste.nope.includes(d.id)||locked(d))return 0;
+  let w=1;for(const l of fav()){if(l.id===d.id)continue;if(l.artist===d.artist)w+=3;if(l.sec===d.sec)w+=1.5}
+  if(owned(d))w*=.35;return w;
+}
+function wpick(list){
+  const ws=list.map(weight),t=ws.reduce((a,b)=>a+b,0);
+  if(!t)return list[Math.floor(Math.random()*list.length)];
+  let r=Math.random()*t;for(let i=0;i<list.length;i++){r-=ws[i];if(r<=0)return list[i]}return list[list.length-1];
+}
+function why(d){
+  const l=fav().find(x=>x.id!==d.id&&x.artist===d.artist)||fav().find(x=>x.id!==d.id&&x.sec===d.sec);
+  return l?`Lo saqué porque te gustó ${l.album}. `:'';
+}
+
+function slotHTML(d){
+  const lk=locked(d);
+  return `<button class="slot${lk?' locked':''}" data-id="${d.id}" aria-label="${esc(d.artist)}, ${esc(d.album)}${lk?', bloqueado':''}">${cover(d)}${lk?`<span class="lock">Se libera con ${money(d.price)} guardados</span>`:''}<i class="price">${money(price(d))}</i>${owned(d)?'<i class="own">TUYO</i>':''}</button>`;
+}
+function renderStore(){
+  const secs=[...SECS,'Joyas'];
+  $('#scene').innerHTML='<div class="racks">'+secs.map(s=>`<section class="rack${s==='Joyas'?' gems':''}"><div class="tag">${s.toUpperCase()}</div><div class="slots">${discs.filter(d=>d.sec===s).map(slotHTML).join('')}</div></section>`).join('')+'</div>';
+}
+function renderLiving(){
+  const mineOwned=discs.filter(owned);
+  if(!mineOwned.length){
+    $('#scene').innerHTML=`<div class="living"><div class="lamp"></div><div class="empty"><h2>Tu living está vacío</h2><p class="hint">Cada disco que compres en la disquería aparece acá. El estante se llena a medida que ahorrás.</p><p><button class="go" id="toStore">Ir a la disquería</button></p></div><div class="row"><span class="ghost">Estante esperando su primer disco</span></div></div>`;
+    $('#toStore').onclick=()=>setMode('store');return;
+  }
+  const secs=[...SECS,'Joyas'].filter(s=>mineOwned.some(d=>d.sec===s));
+  $('#scene').innerHTML='<div class="living"><div class="lamp"></div>'+secs.map(s=>`<p class="shelfname">${s}</p><div class="row">${mineOwned.filter(d=>d.sec===s).map(d=>{const p=pal(d),k=hash(d.album);return `<button class="spine" data-id="${d.id}" style="height:${128+k%34}px;width:${20+k%10}px;background:${p[0]};color:${p[2]}" aria-label="${esc(d.artist)}, ${esc(d.album)}"><span>${esc(d.artist)}</span></button>`}).join('')}</div>`).join('')+'</div>';
+}
+function renderPhoto(){
+  if(!photoURL){
+    $('#scene').innerHTML=`<label class="photo"><div><h2>Subí la foto de un estante</h2><p class="hint">Una disquería, el living de alguien, tu propia batea. Después tocá un lugar de la foto y saco un disco de ahí.</p><p><span class="btn go">Elegir foto</span></p><p class="hint">La foto queda en este teléfono, no se sube a ningún lado.</p></div><input type="file" accept="image/*" id="file"></label>`;
+    $('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;photoURL=URL.createObjectURL(f);marks=[];renderPhoto()});
+    return;
+  }
+  $('#scene').innerHTML=`<div class="ph" id="ph"><img src="${photoURL}" alt="Tu foto del estante">${marks.map(m=>`<button class="mark" data-id="${m.id}" style="left:${m.x}%;top:${m.y}%">${esc(short(m.t,28))}</button>`).join('')}</div><p class="hint">Tocá un hueco del estante y saco un disco de ahí. <button id="newPh" style="min-height:36px">Cambiar foto</button></p>`;
+  $('#newPh').onclick=()=>{photoURL=null;renderPhoto()};
+  $('#ph').addEventListener('click',e=>{
+    if(e.target.closest('.mark')||busy)return;
+    const r=e.currentTarget.getBoundingClientRect();
+    dropMark((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,'claude');
+  });
+}
+function dropMark(x,y,who){const d=wpick(discs.filter(x=>!locked(x)));marks.push({x,y,id:d.id,t:d.album});renderPhoto();pull(d,who)}
+function renderFrago(){
+  const side=(k,name)=>{const d=frago[k];return `<div class="player"><h3>${name}</h3><div class="sleeve">${d&&frago.shown?cover(d):(d?'Listo':'?')}</div>${d&&frago.shown?`<p class="meta">${esc(d.album)} · ${esc(d.artist)}</p><button data-put="${k}">Ponerlo</button>`:`<button class="go" data-blind="${k}"${d?' disabled':''}>Sacar a ciegas</button>`}</div>`};
+  $('#scene').innerHTML=`<div class="frago">${side('a','Franco')}${side('b','Ulises')}<div class="fcenter"><button class="go" id="flip"${frago.a&&frago.b&&!frago.shown?'':' disabled'}>Dar vuelta los dos</button><button id="fReset">Otra ronda</button></div><p class="hint fcenter">Cada uno saca un disco sin mirar. Se dan vuelta juntos y lo comentan en el programa.</p></div>`;
+  $('#scene').querySelectorAll('[data-blind]').forEach(b=>b.onclick=()=>{const other=frago[b.dataset.blind==='a'?'b':'a'];const pool=discs.filter(x=>!x.gem&&x!==other);frago[b.dataset.blind]=pool[Math.floor(Math.random()*pool.length)];renderFrago()});
+  $('#scene').querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{setNow(frago[b.dataset.put]);$('#deck').scrollIntoView({behavior:calm?'auto':'smooth'})});
+  $('#flip').onclick=()=>{frago.shown=true;renderFrago()};
+  $('#fReset').onclick=()=>{frago={a:null,b:null,shown:false};renderFrago()};
+}
+const mapsUrl=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s[0]+' '+s[2]+' Buenos Aires');
+const OFFICE=[-34.6026,-58.3697];
+let geo=load('discvs-geo',{});
+function renderShops(){
+  $('#scene').innerHTML=`${HOSTED?'<div id="map" class="map"></div>':''}<p class="hint" style="margin:0 0 12px">Las del Centro te quedan de pasada saliendo de la oficina. Antes de ir, mirá el horario en el mapa.</p><div class="shops">${SHOPS.map((s,i)=>`<div class="shop"><p class="meta">${esc(s[1])}${s[2]?' · '+esc(s[2]):''}<span id="dist${i}"></span></p><h3>${esc(s[0])}</h3>${s[3]?`<p class="small" style="margin:4px 0 6px">${esc(s[3])}</p>`:''}<a class="btn" href="${mapsUrl(s)}" target="_blank" rel="noopener">Cómo llegar</a></div>`).join('')}</div>`;
+  if(HOSTED)drawMap();
+}
+function loadLeaflet(){
+  if(window.L)return Promise.resolve();
+  return new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);const sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+}
+const cuadras=(a,b)=>{const t=x=>x*Math.PI/180,dLa=t(b[0]-a[0]),dLo=t(b[1]-a[1]),h=Math.sin(dLa/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dLo/2)**2;return Math.max(1,Math.round(2*6371e3*Math.asin(Math.sqrt(h))/100))};
+async function drawMap(){
+  try{await loadLeaflet()}catch(e){if($('#map'))$('#map').textContent='No pude cargar el mapa.';return}
+  if(mode!=='shops'||!$('#map'))return;
+  const m=L.map('map').setView(OFFICE,14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(m);
+  L.circleMarker(OFFICE,{radius:9,color:'#1b1410',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindPopup('Tu oficina (Corrientes y Alem)');
+  for(let i=0;i<SHOPS.length;i++){
+    const s=SHOPS[i];if(!s[2])continue;
+    let p=geo[s[2]];
+    if(!p){try{await sleep(1100);const j=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&q='+encodeURIComponent(s[2].split(',')[0]+', Ciudad Autónoma de Buenos Aires'))).json();if(j[0]){p=[+j[0].lat,+j[0].lon];geo[s[2]]=p;save('discvs-geo',geo)}}catch(e){}}
+    if(!p||mode!=='shops'||!$('#map'))continue;
+    L.circleMarker(p,{radius:8,color:'#ff8a1f',fillColor:'#ff8a1f',fillOpacity:.9}).addTo(m).bindPopup(`<b>${esc(s[0])}</b><br>${esc(s[2])}`);
+    const el=$('#dist'+i);if(el)el.textContent=` · a unas ${cuadras(OFFICE,p)} cuadras de la oficina`;
+  }
+}
+
+/* Reproducción en YouTube (solo publicada en GitHub Pages: claude.ai bloquea reproductores de otros sitios) */
+const ytKey=()=>load('discvs-ytkey','')||(load('hub2',{})||{}).key||'';
+let ytCache=load('discvs-yt',{}),tlCache=load('discvs-tl',{}),ytReady=null,player=null;
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const baseAlb=d=>d.album.split(' · ')[0];
+function parseYT(u){try{const x=new URL(u),list=x.searchParams.get('list');if(list)return{list};const v=x.searchParams.get('v')||(x.hostname==='youtu.be'?x.pathname.slice(1):'');return v?{video:v}:null}catch(e){return null}}
+async function ytApi(path,params){const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams({...params,key:ytKey()}));const j=await r.json();if(j.error)throw new Error(j.error.message);return j}
+async function findAlbum(d){
+  if(links[d.id]){const p=parseYT(links[d.id]);if(p)return p}
+  if(ytCache[d.id])return ytCache[d.id];
+  if(!ytKey())return null;
+  const j=await ytApi('search',{part:'snippet',type:'playlist',maxResults:8,q:`${d.artist} ${baseAlb(d)}`});
+  const a=norm(baseAlb(d)),items=j.items||[];
+  const pick=items.find(i=>i.id.playlistId.startsWith('OLAK5uy_')&&norm(i.snippet.title).includes(a))||items.find(i=>norm(i.snippet.title).includes(a))||items[0];
+  if(!pick)return null;
+  const res={list:pick.id.playlistId,title:pick.snippet.title};ytCache[d.id]=res;save('discvs-yt',ytCache);return res;
+}
+function loadYTApi(){
+  if(ytReady)return ytReady;
+  ytReady=new Promise(res=>{window.onYouTubeIframeAPIReady=res;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)});
+  return ytReady;
+}
+async function play(d){
+  $('#playMsg').textContent='Buscando el disco en YouTube…';
+  let src;try{src=await findAlbum(d)}catch(e){$('#playMsg').textContent='YouTube no respondió ('+e.message+'). Usá el botón de arriba.';return}
+  if(now!==d)return;
+  if(!src){$('#playMsg').textContent=ytKey()?'No encontré el álbum en YouTube. Pegá tu propio link en "Usar tu propio link".':'Falta la clave de YouTube: cargala abajo, o abrí FUNVS una vez en este navegador.';return}
+  await loadYTApi();if(now!==d)return;
+  $('#ytWrap').hidden=false;
+  const vars={autoplay:1,playsinline:1,rel:0};
+  if(player&&player.loadPlaylist){src.list?player.loadPlaylist({list:src.list,listType:'playlist',index:0}):player.loadVideoById(src.video)}
+  else player=new YT.Player('ytp',{videoId:src.video||undefined,playerVars:src.list?{...vars,listType:'playlist',list:src.list}:vars,events:{onReady:e=>e.target.playVideo(),onStateChange:e=>{$('#deck').classList.toggle('on',e.data===1||e.data===3);markTrack()}}});
+  $('#playMsg').textContent=src.title?'Sonando: '+src.title+'. Si el celu no arranca solo, tocá play en el video.':'Si el celu no arranca solo, tocá play en el video.';
+}
+function markTrack(){if(!player||!player.getPlaylistIndex)return;const i=player.getPlaylistIndex();document.querySelectorAll('#tracks li').forEach((li,k)=>li.classList.toggle('cur',k===i))}
+async function mbTracks(d){
+  const H={headers:{Accept:'application/json'}};
+  const q=`releasegroup:"${baseAlb(d).replace(/"/g,'')}" AND artist:"${d.artist.replace(/"/g,'')}"`;
+  const g=await (await fetch('https://musicbrainz.org/ws/2/release-group/?fmt=json&limit=1&query='+encodeURIComponent(q),H)).json();
+  const rg=(g['release-groups']||[])[0];if(!rg||rg.score<80)return null;
+  await sleep(1100);
+  const r=await (await fetch(`https://musicbrainz.org/ws/2/release?release-group=${rg.id}&inc=recordings&fmt=json&limit=15`,H)).json();
+  const rel=(r.releases||[]).filter(x=>x.media&&x.media.some(m=>m.tracks&&m.tracks.length)).sort((a,b)=>(a.status==='Official'?0:1)-(b.status==='Official'?0:1)||(a.date||'9999').localeCompare(b.date||'9999'))[0];
+  return rel?{src:'MusicBrainz',list:rel.media.flatMap(m=>(m.tracks||[]).map(t=>t.title))}:null;
+}
+async function tracklist(d){
+  $('#trackBox').hidden=false;$('#tracks').innerHTML='<li>Buscando la lista de temas…</li>';$('#trackSrc').textContent='';
+  let t=tlCache[d.id];
+  if(!t){
+    try{t=await mbTracks(d)}catch(e){t=null}
+    if(!t&&ytKey()){try{const src=await findAlbum(d);if(src&&src.list){const j=await ytApi('playlistItems',{part:'snippet',maxResults:50,playlistId:src.list});t={src:'la playlist de YouTube',list:j.items.map(i=>i.snippet.title)}}}catch(e){}}
+    if(t){tlCache[d.id]=t;save('discvs-tl',tlCache)}
+  }
+  if(now!==d)return;
+  if(!t){$('#tracks').innerHTML='<li>No encontré la lista de temas de este disco.</li>';return}
+  $('#trackSrc').textContent='· según '+t.src;
+  $('#tracks').innerHTML=t.list.map(x=>`<li>${esc(x)}</li>`).join('');markTrack();
+}
+const render=()=>({store:renderStore,living:renderLiving,photo:renderPhoto,frago:renderFrago,shops:renderShops})[mode]();
+function setMode(m){mode=m;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===m));render()}
+
+function pull(d,who){
+  held=d;heldWho=who||'';
+  $('#hCover').innerHTML=cover(d);
+  $('#hMeta').textContent=`${d.artist} · ${d.year||'s/f'} · ${d.sec}`;
+  $('#hT').textContent=d.album;
+  const lead=who==='vaca'?'Vaca lo olfateó y movió la cola. ':who==='claude'?why(d):'';
+  $('#hNote').textContent=lead+(d.note||'Lo sumaste vos al estante. Dale una vuelta entera.');
+  drawHandBtns();$('#hand').hidden=false;$('#buy').focus();
+}
+function drawHandBtns(){
+  const d=held;if(!d)return;
+  if(owned(d)){$('#buy').textContent='Ya es tuyo';$('#buy').disabled=true}
+  else if(locked(d)){$('#buy').textContent=`Te faltan ${money(d.price-wal.saved)} guardados`;$('#buy').disabled=true}
+  else{$('#buy').textContent='Comprarlo '+money(price(d));$('#buy').disabled=false}
+  $('#like').setAttribute('aria-pressed',taste.like.includes(d.id));$('#nope').setAttribute('aria-pressed',taste.nope.includes(d.id));
+}
+const closeHand=()=>{$('#hand').hidden=true;held=null};
+
+const ytOk=u=>/^https:\/\/((www|m|music)\.)?youtube\.com\/|^https:\/\/youtu\.be\//.test(u);
+function setNow(d){
+  now=d;const p=pal(d),base=d.album.split(' · ')[0],q=encodeURIComponent(`${d.artist} ${base} álbum completo`);
+  $('#label').setAttribute('fill',p[0]);$('#labelMark').setAttribute('fill',p[1]);
+  $('#nowT').textContent=d.album;$('#nowA').textContent=`${d.artist} · ${d.year||'s/f'}`;
+  const own=links[d.id];
+  $('#yt').href=own&&ytOk(own)?own:`https://www.youtube.com/results?search_query=${q}`;
+  $('#ytm').href=`https://music.youtube.com/search?q=${encodeURIComponent(d.artist+' '+base)}`;
+  $('#yt').textContent=own?'Escuchar tu link':'Escuchar en YouTube';
+  $('#yt').removeAttribute('aria-disabled');$('#ytm').removeAttribute('aria-disabled');
+  $('#link').value=own||'';$('#linkMsg').textContent='Si guardás un link, el botón va directo ahí en vez de buscar.';
+  $('#deck').classList.add('on');
+  if(HOSTED){play(d);tracklist(d)}
+  const h=d.album+' · '+d.artist;hist=[h,...hist.filter(x=>x!==h)].slice(0,5);save('discvs-hist',hist);drawHist();
+}
+function drawHist(){$('#hist').innerHTML=hist.length?'<b>Últimos que pusiste:</b> '+hist.map(esc).join(' — '):''}
+
+function drawBank(){
+  $('#pend').textContent=money(wal.pend);$('#saved').textContent=money(wal.saved);$('#count').textContent=wal.owned.length;
+  $('#moved').disabled=!wal.pend;
+  $('#tickets').innerHTML=wal.tickets.slice(0,12).map((t,i)=>`<div class="tk${t.kind==='tr'?' tr':''}"><span class="small">Ticket Nº ${String(t.n).padStart(4,'0')} · ${esc(t.date)}</span><b>${money(t.amt)}</b>${esc(t.kind==='tr'?'Pasado al plazo fijo':t.album)}<br><button data-copy="${i}">Copiar</button></div>`).join('')||'<p class="small">Todavía no hay tickets. Comprá tu primer disco.</p>';
+}
+const ticketText=t=>`Discvs · Ticket Nº ${String(t.n).padStart(4,'0')} · ${t.date} · ${t.kind==='tr'?'Transferencia al plazo fijo':'Compra: '+t.album} · ${money(t.amt)}`;
+const nextN=()=>(wal.tickets[0]?.n||0)+1;
+
+async function scanPick(who){
+  if(busy)return;busy=true;$('#pick').disabled=true;$('#vacaBtn').disabled=true;
+  const done=()=>{busy=false;$('#pick').disabled=false;$('#vacaBtn').disabled=false};
+  const steps=calm?1:12,pickFn=who==='vaca'?l=>l[Math.floor(Math.random()*l.length)]:wpick;
+  if(mode==='photo'&&photoURL){
+    const ph=$('#ph'),c=document.createElement('div');c.className='cross';ph.appendChild(c);let x=50,y=50;
+    for(let i=0;i<steps;i++){x=8+Math.random()*84;y=8+Math.random()*84;c.style.left=x+'%';c.style.top=y+'%';await sleep(120+i*20)}
+    await sleep(calm?0:300);done();dropMark(x,y,who);return;
+  }
+  const els=[...$('#scene').querySelectorAll('[data-id]')].filter(e=>{const d=discs.find(x=>x.id===e.dataset.id);return d&&!locked(d)});
+  if(mode==='photo'||mode==='frago'||!els.length){done();pull(pickFn(discs.filter(x=>!locked(x))),who);return}
+  const target=pickFn(els.map(e=>discs.find(x=>x.id===e.dataset.id)));
+  let e;
+  for(let i=0;i<steps;i++){
+    e=i===steps-1?els.find(x=>x.dataset.id===target.id):els[Math.floor(Math.random()*els.length)];
+    e.classList.add('scan');if(who==='vaca')e.classList.add('vaca');
+    e.scrollIntoView({block:'nearest',inline:'center',behavior:calm?'auto':'smooth'});
+    await sleep(110+i*28);if(i<steps-1)e.classList.remove('scan','vaca');
+  }
+  await sleep(calm?0:350);e.classList.remove('scan','vaca');done();pull(target,who);
+}
+
+/* Día del disco: un día al azar por semana, distinto cada semana */
+{const wk=Math.floor((Date.now()-new Date(2026,0,5).getTime())/6048e5),dd=hash('discvs-semana-'+wk)%7,td=(new Date().getDay()+6)%7;$('#day').hidden=dd!==td}
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('#scene').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b||busy)return;e.stopPropagation();const d=discs.find(x=>x.id===b.dataset.id);if(d)pull(d,'')});
+$('#pick').onclick=()=>scanPick('claude');
+$('#vacaBtn').onclick=()=>scanPick('vaca');
+$('#dayGo').onclick=()=>{if(mode!=='store')setMode('store');scanPick('claude')};
+$('#put').onclick=()=>{const d=held;closeHand();setNow(d);$('#deck').scrollIntoView({behavior:calm?'auto':'smooth'})};
+$('#back').onclick=closeHand;
+$('#hand').addEventListener('click',e=>{if(e.target.id==='hand')closeHand()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hand').hidden)closeHand()});
+$('#buy').onclick=()=>{
+  const d=held;if(!d||owned(d)||locked(d))return;
+  const n=price(d);wal.owned.push(d.id);wal.spent=(wal.spent||0)+n;wal.pend+=n;
+  wal.tickets.unshift({n:nextN(),date:today(),album:d.album,amt:n,kind:'buy'});
+  taste.nope=taste.nope.filter(x=>x!==d.id);persist();drawHandBtns();drawBank();render();
+};
+$('#like').onclick=()=>{const id=held.id;taste.like=taste.like.includes(id)?taste.like.filter(x=>x!==id):[...taste.like,id];taste.nope=taste.nope.filter(x=>x!==id);persist();drawHandBtns()};
+$('#nope').onclick=()=>{const id=held.id;taste.nope=taste.nope.includes(id)?taste.nope.filter(x=>x!==id):[...taste.nope,id];taste.like=taste.like.filter(x=>x!==id);persist();drawHandBtns()};
+$('#moved').onclick=()=>{
+  if(!wal.pend)return;
+  wal.tickets.unshift({n:nextN(),date:today(),amt:wal.pend,kind:'tr'});
+  wal.saved+=wal.pend;wal.pend=0;persist();drawBank();if(mode==='store')render();
+  $('#bankMsg').textContent='Anotado. Esa plata ya está trabajando para vos.';
+};
+$('#tickets').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  try{await navigator.clipboard.writeText(ticketText(wal.tickets[+b.dataset.copy]));b.textContent='Copiado'}catch(err){b.textContent='No se pudo'}
+});
+$('#stop').onclick=()=>{$('#deck').classList.remove('on');if(player&&player.pauseVideo)player.pauseVideo()};
+$('#tracks').addEventListener('click',e=>{const li=e.target.closest('li');if(!li||!player||!player.playVideoAt)return;player.playVideoAt([...li.parentNode.children].indexOf(li))});
+if(HOSTED){
+  $('#keyBox').hidden=false;
+  const km=()=>{$('#keyMsg').textContent=load('discvs-ytkey','')?'Usando tu clave guardada en Discvs.':ytKey()?'Usando la clave de YouTube de FUNVS (mismo navegador).':'Sin clave: el disco se abre en YouTube en vez de sonar acá.'};km();
+  $('#saveKey').onclick=()=>{const k=$('#ykey').value.trim();save('discvs-ytkey',k);$('#ykey').value='';km()};
+}else $('#playMsg').textContent='Para que suene acá adentro, abrí Discvs desde tu GitHub (klasito7.github.io/discvs). Desde esta vista se abre en YouTube.';
+$('#saveLink').onclick=()=>{
+  if(!now){$('#linkMsg').textContent='Primero poné un disco en la bandeja.';return}
+  const u=$('#link').value.trim();
+  if(!u){delete links[now.id];save('discvs-links',links);setNow(now);$('#linkMsg').textContent='Link borrado: vuelvo a buscar en YouTube.';return}
+  if(!ytOk(u)){$('#linkMsg').textContent='Ese link no parece de YouTube. Copialo desde Compartir.';return}
+  links[now.id]=u;save('discvs-links',links);delete ytCache[now.id];delete tlCache[now.id];setNow(now);$('#linkMsg').textContent='Listo, guardado para este disco.';
+};
+$('#fSec').innerHTML=SECS.map(s=>`<option>${s}</option>`).join('');
+$('#addBtn').onclick=()=>{$('#addPanel').hidden=!$('#addPanel').hidden;if(!$('#addPanel').hidden)$('#fArtist').focus()};
+$('#addCancel').onclick=()=>$('#addPanel').hidden=true;
+$('#addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const d={sec:$('#fSec').value,artist:$('#fArtist').value.trim(),album:$('#fAlbum').value.trim(),year:$('#fYear').value.trim()};
+  if(!d.artist||!d.album)return;
+  mine.push(d);save('discvs-mine',mine);discs=all();
+  const id=discs.find(x=>x.artist===d.artist&&x.album===d.album).id,u=$('#fLink').value.trim();
+  if(u&&ytOk(u)){links[id]=u;save('discvs-links',links)}
+  e.target.reset();$('#addPanel').hidden=true;render();
+});
+render();drawHist();drawBank();
+}
+</script>
+</body>
+</html>
